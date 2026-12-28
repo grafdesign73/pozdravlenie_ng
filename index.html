@@ -19,7 +19,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       position: relative;
       padding: 20px;
       cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><text x='16' y='24' font-size='24' text-anchor='middle' fill='%23ffffff' stroke='%237cc4ff' stroke-width='0.8'>❄</text></svg>") 16 16, auto;
@@ -395,9 +397,16 @@
     }
 
     @media (max-width: 600px) {
+      body {
+        display: block;
+        padding: 60px 14px 120px;
+        min-height: 100vh;
+        height: auto;
+      }
       .card {
         padding: 64px 20px 28px;
         border-radius: 24px;
+        margin: 0 auto;
       }
       .photo-frame {
         width: 170px;
@@ -526,30 +535,22 @@
       let masterGain = null;
       let timeoutIds = [];
 
-      // Мелодия "Merry Christmas" (Jingle Bells / We Wish You a Merry Christmas — мотив)
-      // Ноты в частотах (Гц)
       const N = {
         C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
         C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
       };
 
-      // "We Wish You a Merry Christmas" — узнаваемая новогодняя мелодия
-      // Формат: [частота, длительность в долях]
       const melody = [
-        // We wish you a merry Christmas
         [N.C5, 1], [N.F5, 1], [N.F5, 1], [N.G5, 1],
         [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 1.5],
-        // We wish you a merry Christmas
         [N.C5, 1], [N.F5, 1], [N.F5, 1], [N.G5, 1],
         [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 1.5],
-        // We wish you a merry Christmas
         [N.C5, 1], [N.F5, 1], [N.F5, 1], [N.G5, 1],
         [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 1.5],
-        // And a happy New Year
         [N.G5, 1], [N.G5, 1], [N.F5, 1], [N.E5, 1], [N.D5, 1], [N.C5, 1.5]
       ];
 
-      const TEMPO = 0.42; // секунд на долю
+      const TEMPO = 0.42;
 
       function playNote(freq, duration, startTime) {
         const osc = audioCtx.createOscillator();
@@ -557,7 +558,6 @@
         osc.type = 'triangle';
         osc.frequency.value = freq;
 
-        // Огибающая
         gain.gain.setValueAtTime(0.0001, startTime);
         gain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.92);
@@ -587,11 +587,10 @@
         const now = audioCtx.currentTime + 0.05;
         let t = now;
 
-        melody.forEach(([freq, beats], i) => {
+        melody.forEach(([freq, beats]) => {
           const dur = beats * TEMPO;
           playNote(freq, dur, t);
 
-          // Дополнительный гармонический слой (октава ниже) для мягкости
           const osc2 = audioCtx.createOscillator();
           const g2 = audioCtx.createGain();
           osc2.type = 'sine';
@@ -607,7 +606,6 @@
           t += dur;
         });
 
-        // Повтор после паузы
         const loopDelay = (t - now + 1.2) * 1000;
         const loopId = setTimeout(() => {
           if (!stopFlag) {
@@ -656,19 +654,16 @@
         hint.classList.remove('visible');
       });
 
-      // Показать подсказку через 1.5 секунды после загрузки
       setTimeout(() => {
         if (!isPlaying) {
           hint.classList.add('visible');
         }
       }, 1500);
 
-      // Скрыть подсказку через 6 секунд
       setTimeout(() => {
         hint.classList.remove('visible');
       }, 7500);
 
-      // Остановка при уходе со страницы
       document.addEventListener('visibilitychange', function () {
         if (document.hidden && isPlaying) {
           stopMelody();
